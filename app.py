@@ -10,20 +10,45 @@ ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / "data" / "reviews.csv"
 
 st.set_page_config(
-    page_title="Turkish AI Lab | Duygu Analizi",
-    page_icon="🇹🇷",
+    page_title="Sezgin AI | Türkçe Duygu Analizi",
+    page_icon="🧠",
     layout="centered",
 )
 
 st.markdown(
     """
     <style>
-      .block-container {max-width: 850px; padding-top: 2.5rem; padding-bottom: 3rem;}
-      .hero {padding: 1.6rem; border: 1px solid rgba(128,128,128,.25);
-             border-radius: 18px; margin-bottom: 1.2rem;}
-      .muted {opacity: .72; font-size: .94rem;}
-      div[data-testid="stMetric"] {background: rgba(128,128,128,.08);
-        border: 1px solid rgba(128,128,128,.18); padding: 14px; border-radius: 14px;}
+      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+      .stApp {font-family: 'DM Sans', sans-serif;}
+      .block-container {max-width: 850px; padding-top: 2.2rem; padding-bottom: 2.5rem;}
+      .hero {
+        position: relative; overflow: hidden; padding: 2rem;
+        border: 1px solid rgba(128,145,255,.28); border-radius: 24px;
+        margin-bottom: 1.5rem;
+        background: radial-gradient(circle at 90% 10%, rgba(93,119,255,.22), transparent 34%),
+                    linear-gradient(135deg, rgba(35,48,92,.10), rgba(80,180,170,.08));
+      }
+      .brand-row {display:flex; align-items:center; gap:13px; margin-bottom:1.1rem;}
+      .brand-mark {
+        width:48px; height:48px; border-radius:16px; display:flex;
+        align-items:center; justify-content:center; font-size:25px;
+        background:linear-gradient(135deg,#667eea,#36c5b4);
+        box-shadow:0 8px 24px rgba(87,112,225,.25);
+      }
+      .brand-name {font-size:1.8rem; font-weight:800; letter-spacing:-.06em; line-height:1;}
+      .brand-name span {color:#7189f5;}
+      .eyebrow {font-size:.72rem; font-weight:700; letter-spacing:.16em; opacity:.68;}
+      .hero h2 {font-size:clamp(1.55rem,4vw,2.25rem); letter-spacing:-.045em; margin:.5rem 0;}
+      .muted {opacity:.72; font-size:.94rem;}
+      .section-label {font-weight:700; letter-spacing:-.02em;}
+      .footer {
+        text-align:center; padding:1.2rem .5rem .2rem; opacity:.72;
+        font-size:.86rem; line-height:1.8;
+      }
+      .footer strong {opacity:1; color:inherit;}
+      div[data-testid="stMetric"] {background:rgba(128,128,128,.08);
+        border:1px solid rgba(128,128,128,.18); padding:14px; border-radius:14px;}
+      div.stButton > button, div.stFormSubmitButton > button {border-radius:12px;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -64,7 +89,7 @@ ADVICE = {
 }
 
 
-@st.cache_resource(show_spinner="Türkçe duygu modeli hazırlanıyor…")
+@st.cache_resource(show_spinner="Sezgin AI hazırlanıyor…")
 def load_model():
     if not DATA_PATH.exists():
         raise FileNotFoundError("data/reviews.csv dosyası bulunamadı.")
@@ -105,11 +130,16 @@ def load_model():
 st.markdown(
     """
     <div class="hero">
-      <div class="muted">AÇIK KAYNAK · TÜRKÇE NLP PROJESİ</div>
-      <h1>🇹🇷 Turkish AI Lab</h1>
-      <h3>Bir cümlenin duygusunu keşfet.</h3>
-      <p class="muted">Türkçe metnini yaz. Makine öğrenmesi modelimiz
-      cümleni olumlu, nötr veya olumsuz olarak sınıflandırsın.</p>
+      <div class="brand-row">
+        <div class="brand-mark">🧠</div>
+        <div>
+          <div class="brand-name">SEZGİN <span>AI</span></div>
+          <div class="eyebrow">TÜRKÇE YAPAY ZEKÂ</div>
+        </div>
+      </div>
+      <h2>Duygularını anlar. Sana yol gösterir.</h2>
+      <p class="muted">Aklından geçenleri yaz. Sezgin AI, cümlendeki duyguyu
+      analiz etsin ve sana küçük bir öneri sunsun.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -121,7 +151,7 @@ except Exception as error:
     st.error(f"Model yüklenemedi: {error}")
     st.stop()
 
-st.subheader("Metnini analiz et")
+st.markdown('<div class="section-label">✍️ Metnini analiz et</div>', unsafe_allow_html=True)
 if "example_text" not in st.session_state:
     st.session_state.example_text = ""
 
@@ -141,11 +171,11 @@ with st.form("sentiment_form"):
         key="example_text",
         height=120,
         max_chars=1000,
-        placeholder="Örn. Ürün beklediğimden çok daha iyi çıktı…",
+        placeholder="Bugün neler hissediyorsun? Buraya yaz…",
         label_visibility="collapsed",
     )
     submitted = st.form_submit_button(
-        "✨ Duyguyu analiz et", type="primary", use_container_width=True
+        "✨ Duygumu keşfet", type="primary", use_container_width=True
     )
 
 if submitted:
@@ -182,14 +212,14 @@ if submitted:
             "Bu öneriler duygu sınıfına göre hazırlanmış genel önerilerdir; "
             "kişisel veya profesyonel danışmanlık yerine geçmez."
         )
-
         st.warning("Model; ironi, alay, argo ve bağlam içeren cümlelerde yanılabilir.")
 
 st.divider()
 st.markdown(
     """
-    <div class="muted">
-      Eğitim ve araştırma amaçlı açık kaynak proje.
+    <div class="footer">
+      <strong>SEZGİN AI</strong><br>
+      Abdurrahman Öngün tarafından geliştirilmiştir.<br>
       <a href="https://github.com/abdurrahmanongn2-cmd/Turkish-AI-Lab"
       target="_blank">Kaynak kodunu GitHub'da incele ↗</a>
     </div>

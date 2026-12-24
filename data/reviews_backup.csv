@@ -1,0 +1,31 @@
+text,label
+"Bugün çok mutluyum",positive
+"Harika bir gün geçirdim",positive
+"Bu ürünü çok beğendim",positive
+"Gerçekten mükemmel bir deneyimdi",positive
+"Çok güzel ve başarılı",positive
+"Hayatımın en güzel günü",positive
+"Bu filmi çok sevdim",positive
+"Yemek gerçekten lezzetliydi",positive
+"Çok kaliteli bir hizmet",positive
+"Her şey harikaydı",positive
+"Bugün çok üzgünüm",negative
+"Hiç beğenmedim",negative
+"Çok kötü bir deneyimdi",negative
+"Bu ürün tamamen berbat",negative
+"Film çok sıkıcıydı",negative
+"Hiç memnun kalmadım",negative
+"Yemek çok kötüydü",negative
+"Param boşa gitti",negative
+"Bu hizmet başarısız",negative
+"Gerçekten hayal kırıklığı",negative
+"Bugün hava güneşli",neutral
+"Masada bir kitap var",neutral
+"Yarın okula gideceğim",neutral
+"Bilgisayarımı açtım",neutral
+"Bugün ders çalışacağım",neutral
+"Telefonum masanın üzerinde",neutral
+"Akşam saat sekizde buluşacağız",neutral
+"Yeni bir bilgisayar aldım",neutral
+"Otobüs durağa geldi",neutral
+"Kitabı masaya bıraktım",neutral

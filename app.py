@@ -35,6 +35,34 @@ LABELS = {
     "negative": ("Olumsuz", "🔴"),
 }
 
+ADVICE = {
+    "positive": {
+        "title": "Bu güzel enerjiyi koru!",
+        "suggestion": (
+            "Sana iyi gelen şeyleri fark etmeye çalış. Bugün seni mutlu eden "
+            "bir şeyi not alabilir ve bu deneyimi sevdiklerinle paylaşabilirsin."
+        ),
+        "motivation": "Güzel anların kıymetini bil; küçük başarılar da ilerlemedir. 🌟",
+    },
+    "neutral": {
+        "title": "Küçük bir adım belirle.",
+        "suggestion": (
+            "Şu an belirgin bir olumlu veya olumsuz duygu görünmüyor. "
+            "İstersen bugün tamamlamak istediğin küçük ve gerçekçi bir hedef seç."
+        ),
+        "motivation": "Her gün büyük bir değişim yaşamak zorunda değilsin. İstikrarlı ilerle. 💡",
+    },
+    "negative": {
+        "title": "Kendine biraz zaman ayır.",
+        "suggestion": (
+            "Seni zorlayan konuyu acele etmeden düşün. Kısa bir yürüyüş, mola "
+            "vermek veya güvendiğin biriyle konuşmak iyi gelebilir. Sorun devam "
+            "ediyorsa destek istemekten çekinme."
+        ),
+        "motivation": "Zor bir gün, her şeyin kötü gideceği anlamına gelmez. Kendine karşı nazik ol. 💚",
+    },
+}
+
 
 @st.cache_resource(show_spinner="Türkçe duygu modeli hazırlanıyor…")
 def load_model():
@@ -148,7 +176,18 @@ if submitted:
                 st.write(f"{icon} **{display}**")
                 st.progress(score, text=f"%{score * 100:.1f}")
 
-        st.info("Model; ironi, alay, argo ve bağlam içeren cümlelerde yanılabilir.")
+        advice = ADVICE[prediction]
+        st.divider()
+        st.subheader("💡 Sana küçük bir önerimiz var")
+        st.markdown(f"**{advice['title']}**")
+        st.write(advice["suggestion"])
+        st.info(f"✨ {advice['motivation']}")
+        st.caption(
+            "Bu öneriler duygu sınıfına göre hazırlanmış genel önerilerdir; "
+            "kişisel veya profesyonel danışmanlık yerine geçmez."
+        )
+
+        st.warning("Model; ironi, alay, argo ve bağlam içeren cümlelerde yanılabilir.")
 
 st.divider()
 st.markdown(

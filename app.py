@@ -219,7 +219,7 @@ st.markdown(
     """
     <div class="footer">
       <strong>SEZGİN AI</strong><br>
-      Abdurrahman Öngün tarafından geliştirilmiştir.<br>
+      prod by Abdurrahman Öngün<br>
       <a href="https://github.com/abdurrahmanongn2-cmd/Turkish-AI-Lab"
       target="_blank">Kaynak kodunu GitHub'da incele ↗</a>
     </div>

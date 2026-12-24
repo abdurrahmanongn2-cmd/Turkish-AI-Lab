@@ -1,17 +1,18 @@
-# 🇹🇷 Turkish AI Lab — Türkçe Duygu Analizi
+# SEZGİN AI — Türkçe Duygu Analizi
 
-Türkçe cümlelerin duygusunu analiz eden açık kaynaklı bir makine öğrenmesi projesi. Bir cümle yazın; model metni **positive (olumlu)**, **neutral (nötr)** veya **negative (olumsuz)** olarak sınıflandırsın.
+**“Duygularını anlar. Sana yol gösterir.”**
 
-## 🚀 Canlı demoyu dene
+Sezgin AI, Türkçe cümlelerdeki duyguyu olumlu, nötr veya olumsuz olarak sınıflandıran ve duygu sınıfına göre genel öneriler sunan bir makine öğrenmesi uygulamasıdır.
 
-**Canlı demo henüz yayınlanmadı.** Uygulamayı ücretsiz yayınlamak için [Streamlit Community Cloud](https://share.streamlit.io/) üzerinden bu depoyu seçip ana dosya olarak `app.py` belirtin. Yayınlandıktan sonra oluşan uygulama adresini buraya ekleyin.
+**Geliştirici:** Abdurrahman Öngün
 
 ## Özellikler
 
 - Türkçe metinlerde üç sınıflı duygu analizi
 - Kelime ve karakter n-gram özelliklerini kullanan TF-IDF
 - Logistic Regression sınıflandırıcısı
-- Tahmin sınıfı ve sınıflara göre model skorları
+- Tahmin sınıfı ve model skorları
+- Duygu sınıfına göre öneri ve motivasyon mesajı
 - BERTurk ile ayrıca fine-tuning denemeleri
 
 ## Nasıl çalışır?
@@ -19,7 +20,7 @@ Türkçe cümlelerin duygusunu analiz eden açık kaynaklı bir makine öğrenme
 1. Kullanıcı bir Türkçe cümle girer.
 2. Metin, kelime ve karakter tabanlı TF-IDF özelliklerine dönüştürülür.
 3. Logistic Regression modeli duygu sınıfını tahmin eder.
-4. Arayüz tahmini ve model skor dağılımını gösterir.
+4. Arayüz tahmini, model skorlarını ve ilgili genel öneriyi gösterir.
 
 ## Yerel kurulum
 
@@ -36,33 +37,13 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Tarayıcıda açılan yerel adresten uygulamayı kullanabilirsiniz. BERTurk eğitim ve tahmin betikleri için ek olarak `pip install -r requirements-bert.txt` komutunu çalıştırın.
+BERTurk eğitim ve tahmin betikleri için ek olarak `pip install -r requirements-bert.txt` komutunu çalıştırın.
 
 ## Veri ve değerlendirme
 
-Proje, `data/reviews.csv` dosyasındaki etiketli Türkçe cümlelerle çalışır. Veri kümesi şu sınıfları içerir:
-
-- `positive`
-- `neutral`
-- `negative`
+Proje, `data/reviews.csv` dosyasındaki etiketli Türkçe cümlelerle çalışır. Veri kümesi `positive`, `neutral` ve `negative` sınıflarını içerir.
 
 Daha önceki deneylerde TF-IDF + Logistic Regression modeli yaklaşık **%82,47 doğruluk**, BERTurk fine-tuning denemesi ise küçük test kümesinde **%96,15 doğruluk** elde etti. Bu değerler farklı deney bölünmelerinden geldiği için doğrudan karşılaştırılmamalıdır. Veri kümesi küçüktür; sonuçlar gerçek dünyadaki tüm Türkçe metinlere genellenemez.
-
-## Proje yapısı
-
-```text
-Turkish-AI-Lab/
-├── app.py
-├── data/
-│   └── reviews.csv
-├── src/
-│   ├── train.py
-│   ├── predict.py
-│   ├── train_bert.py
-│   └── predict_bert.py
-├── requirements.txt
-└── README.md
-```
 
 ## Teknolojiler
 
@@ -70,12 +51,8 @@ Python · Pandas · scikit-learn · TF-IDF · Logistic Regression · PyTorch · 
 
 ## Sorumluluk reddi
 
-Bu proje eğitim ve araştırma amacıyla geliştirilmiştir. Model çıktıları kesin duygu tespiti değildir; ironi, argo, bağlam ve yazım hatalarında yanılabilir. Skorlar kalibre edilmiş olasılıklar olarak yorumlanmamalıdır.
-
-## Katkı
-
-Hata bildirimi, öneri ve katkılar için GitHub Issues bölümünü kullanabilirsiniz.
+Bu proje eğitim ve araştırma amacıyla geliştirilmiştir. Model çıktıları kesin duygu tespiti değildir; ironi, argo, bağlam ve yazım hatalarında yanılabilir. Skorlar kalibre edilmiş olasılıklar olarak yorumlanmamalıdır. Öneriler genel bilgilendirme amaçlıdır; kişisel veya profesyonel danışmanlık yerine geçmez.
 
 ---
 
-**Geliştirme aşamasında — açık kaynak öğrenme projesi.**
+**Sezgin AI, Abdurrahman Öngün tarafından geliştirilmiştir.**

@@ -36,7 +36,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Tarayıcıda açılan yerel adresten uygulamayı kullanabilirsiniz.
+Tarayıcıda açılan yerel adresten uygulamayı kullanabilirsiniz. BERTurk eğitim ve tahmin betikleri için ek olarak `pip install -r requirements-bert.txt` komutunu çalıştırın.
 
 ## Veri ve değerlendirme
 

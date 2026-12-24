@@ -116,14 +116,10 @@ st.markdown(
 )
 
 try:
-    model, sample_count = load_model()
+    model, _ = load_model()
 except Exception as error:
     st.error(f"Model yüklenemedi: {error}")
     st.stop()
-
-left, right = st.columns(2)
-left.metric("Eğitim cümlesi", f"{sample_count}")
-right.metric("Duygu sınıfı", "3")
 
 st.subheader("Metnini analiz et")
 if "example_text" not in st.session_state:

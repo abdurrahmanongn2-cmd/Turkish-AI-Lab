@@ -4,9 +4,7 @@ Türkçe cümlelerin duygusunu analiz eden açık kaynaklı bir makine öğrenme
 
 ## 🚀 Canlı demoyu dene
 
-Uygulama bağlantısı: **[Turkish AI Lab — Canlı Demo](https://share.streamlit.io/)**
-
-> Not: Bu bağlantı şu an Streamlit ana sayfasıdır. Proje Streamlit Community Cloud'a dağıtıldığında buraya projeye ait doğrudan uygulama adresi eklenecektir.
+**Canlı demo henüz yayınlanmadı.** Uygulamayı ücretsiz yayınlamak için [Streamlit Community Cloud](https://share.streamlit.io/) üzerinden bu depoyu seçip ana dosya olarak `app.py` belirtin. Yayınlandıktan sonra oluşan uygulama adresini buraya ekleyin.
 
 ## Özellikler
 

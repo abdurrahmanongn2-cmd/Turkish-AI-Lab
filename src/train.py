@@ -13,10 +13,10 @@ from sklearn.metrics import (
 )
 
 # 1. Verileri yükle
-data = pd.read_csv("data/reviews.csv")
+from pathlib import Path\n\nROOT = Path(__file__).resolve().parents[1]\nEXPANDED_PATH = ROOT / "data" / "expanded_reviews.csv"\nLOCAL_PATH = ROOT / "data" / "reviews.csv"\nDATA_PATH = EXPANDED_PATH if EXPANDED_PATH.exists() else LOCAL_PATH\ndata = pd.read_csv(DATA_PATH)
 
 data = data.dropna(subset=["text", "label"])
-data["text"] = data["text"].astype(str).str.strip()
+data["text"] = data["text"].astype(str).str.strip()\ndata["label"] = data["label"].astype(str).str.strip().str.lower()\ndata = data[(data["text"] != "") & data["label"].isin(["negative", "neutral", "positive"])]\ndata = data.drop_duplicates(subset=["text"])\nprint("Kullanılan dosya:", DATA_PATH)
 
 print("Toplam veri:", len(data))
 print("\nSınıf dağılımı:")

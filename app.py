@@ -252,29 +252,48 @@ LABELS = {
 
 ADVICE = {
     "positive": {
-        "title": "Bu güzel enerjiyi koru.",
+        "title": "Bu güzel enerjiyi büyüt ve koru.",
         "suggestion": (
-            "Sana iyi gelen şeyleri fark etmeye çalış. Bugün seni mutlu eden "
-            "bir şeyi not alabilir ve bu deneyimi sevdiklerinle paylaşabilirsin."
+            "Olumlu bir duygu taşıyan bir ifade kullandın. Bu hissin kaynağını "
+            "fark etmek, onu günlük hayatında daha sık yaşayabilmene yardımcı olabilir."
         ),
-        "motivation": "Güzel anların kıymetini bil; küçük başarılar da ilerlemedir.",
+        "steps": [
+            "Bugün seni mutlu eden bir olayı veya başarıyı birkaç cümleyle not et.",
+            "Sana iyi gelen bir kişiyle bu güzel anı paylaş.",
+            "Enerjini uzun zamandır ertelediğin küçük bir hedefe yönlendir.",
+            "Kendine kısa bir mola vererek bu anın tadını çıkar."
+        ],
+        "motivation": "Güzel anların kıymetini bil. Küçük mutluluklar da büyük bir güç verebilir.",
     },
     "neutral": {
-        "title": "Küçük bir adım belirle.",
+        "title": "Kendine yeni bir yön belirle.",
         "suggestion": (
-            "Cümlende belirgin bir olumlu veya olumsuz duygu öne çıkmıyor. "
-            "İstersen bugün tamamlamak istediğin küçük ve gerçekçi bir hedef seç."
+            "Metninde belirgin bir olumlu veya olumsuz duygu öne çıkmıyor. "
+            "Bu, sakin ve dengeli bir ruh hâlini ya da yalnızca bilgi veren bir anlatımı "
+            "yansıtıyor olabilir. İstersen bu zamanı küçük bir hedef belirlemek için kullan."
         ),
-        "motivation": "Her gün büyük bir değişim yaşamak zorunda değilsin. İstikrarlı ilerle.",
+        "steps": [
+            "Bugün tamamlayabileceğin tek ve gerçekçi bir hedef seç.",
+            "Hedefini 10-15 dakikalık küçük bir başlangıca böl.",
+            "Kısa bir yürüyüş veya sevdiğin bir etkinlikle zihnini tazele.",
+            "Günün sonunda neleri tamamladığını gözden geçir."
+        ],
+        "motivation": "Her gün yoğun duygular yaşamak zorunda değilsin. İstikrarlı küçük adımlar da ilerlemedir.",
     },
     "negative": {
-        "title": "Kendine biraz zaman ayır.",
+        "title": "Önce kendine iyi davran.",
         "suggestion": (
-            "Seni zorlayan konuyu acele etmeden düşün. Kısa bir yürüyüş, mola "
-            "vermek veya güvendiğin biriyle konuşmak iyi gelebilir. Sorun devam "
-            "ediyorsa destek istemekten çekinme."
+            "Metninde zorlayıcı veya olumsuz bir duygu tonu olabilir. Bunun tek başına "
+            "bütün ruh hâlini ya da yaşadıklarını tanımlamadığını unutma. Şu an önemli "
+            "olan, kendine yüklenmeden küçük ve destekleyici bir adım atmak."
         ),
-        "motivation": "Zor bir gün, her şeyin kötü gideceği anlamına gelmez. Kendine karşı nazik ol.",
+        "steps": [
+            "Biraz dur, yavaşça nefes al ve kendine kısa bir mola ver.",
+            "Mümkünse kısa bir yürüyüş yap, su iç veya sakin bir ortamda dinlen.",
+            "Seni zorlayan konuyu güvendiğin biriyle paylaşmayı düşün.",
+            "Sorun uzun sürüyor veya günlük hayatını etkiliyorsa güvendiğin bir kişiden ya da uzmandan destek iste."
+        ],
+        "motivation": "Zor bir an, her şeyin kötü gideceği anlamına gelmez. Kendine karşı nazik ol; destek istemek güçlü bir adımdır.",
     },
 }
 
@@ -434,6 +453,11 @@ if submitted:
                   <div class="section-kicker">SANA KÜÇÜK BİR NOT</div>
                   <div class="advice-title">{advice['title']}</div>
                   <div class="advice-copy">{advice['suggestion']}</div>
+                  <div style="height:1px;background:rgba(139,161,210,.15);margin:1rem 0"></div>
+                  <div style="font-weight:700;margin-bottom:.65rem;color:var(--text-color, #e8efff)">Deneyebileceğin adımlar</div>
+                  <ul style="padding-left:1.2rem;margin:.2rem 0 1rem;color:var(--text-color, #b4c1d8);line-height:1.85">
+                    {''.join(f'<li style="margin-bottom:.35rem">{step}</li>' for step in advice['steps'])}
+                  </ul>
                   <div style="height:1px;background:rgba(139,161,210,.15);margin:1rem 0"></div>
                   <div style="color:#85e2d5;font-size:.88rem;line-height:1.6">✧ &nbsp;{advice['motivation']}</div>
                 </div>

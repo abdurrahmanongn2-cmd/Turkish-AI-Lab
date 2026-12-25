@@ -169,6 +169,18 @@ st.markdown(
       height:100%;
     }
     .score-heading { color:var(--text-color, #e8efff); font-weight:700; margin-bottom:.8rem; }
+    .sentiment-score-card {
+      min-height:112px; padding:1rem 1.1rem; border-radius:17px;
+      border:1px solid rgba(139,161,210,.19);
+      background:linear-gradient(145deg,rgba(32,39,75,.78),rgba(27,31,65,.78));
+      box-shadow:0 10px 28px rgba(0,0,0,.10);
+    }
+    .sentiment-score-top { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-bottom:1rem; }
+    .sentiment-score-label { color:#c4cfe3; font-size:.92rem; font-weight:700; }
+    .sentiment-score-value { color:#f4f6ff; font-family:'Space Grotesk',sans-serif; font-size:1.45rem; font-weight:700; letter-spacing:-.04em; white-space:nowrap; }
+    .sentiment-score-value small { font-family:'DM Sans',sans-serif; font-size:.78rem; margin-left:2px; }
+    .sentiment-score-track { height:9px; border-radius:99px; overflow:hidden; background:rgba(155,174,213,.16); }
+    .sentiment-score-fill { height:100%; border-radius:99px; min-width:2px; }
     .score-row { display:flex; justify-content:space-between; color:#b7c4dc; font-size:.9rem; margin:.8rem 0 .35rem; }
     .score-track { height:7px; border-radius:99px; background:rgba(155,174,213,.13); overflow:hidden; }
     .score-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#25efd0 0%,#668dff 55%,#d27bff 100%); }
@@ -281,6 +293,13 @@ if st.session_state.sezgin_light_theme:
           border-color:#d5dcef !important; box-shadow:0 14px 35px rgba(70,82,150,.08) !important;
         }
         .recommendation-heading, .book-title { color:#202747 !important; }
+        .sentiment-score-card {
+          background:linear-gradient(145deg,#ffffff,#f2f5ff) !important;
+          border-color:#d5dcef !important; box-shadow:0 10px 26px rgba(70,82,150,.07) !important;
+        }
+        .sentiment-score-label { color:#53617e !important; }
+        .sentiment-score-value { color:#202747 !important; }
+        .sentiment-score-track { background:#e4e9f5 !important; }
         .recommendation-body, .step-text, .book-reason { color:#53617e !important; }
         .motivation-strip { color:#176f69 !important; background:rgba(35,184,166,.10) !important; }
         .footer { color: #66718e !important; border-color: #d7deef !important; }
@@ -730,48 +749,69 @@ if submitted:
             unsafe_allow_html=True,
         )
 
-        left, right = st.columns([1, 1], gap="large")
-        with left:
-            score_html = ['<div class="score-card"><div class="score-heading">Duygu dağılımı</div>']
-            for key in ("positive", "neutral", "negative"):
-                if key in score_map:
-                    label, icon, color = LABELS[key]
-                    value = float(score_map[key]) * 100
-                    score_html.append(
-                        f'<div class="score-row"><span>{icon} &nbsp;{label}</span><strong>{value:.1f}%</strong></div>'
-                        f'<div class="score-track"><div class="score-fill" style="width:{value:.1f}%;background:{color}"></div></div>'
-                    )
-            score_html.append(
-                '<p style="color:#8291ad;font-size:.75rem;line-height:1.6;margin:1rem 0 0">'
-                'Bu yüzdeler modelin sınıflar için ürettiği skorları gösterir; kesin olasılık veya güven garantisi değildir.'
-                '</p></div>'
-            )
-            st.markdown("\n".join(score_html), unsafe_allow_html=True)
+        st.markdown(
+            """
+            <div class="section-head">
+              <div class="section-kicker">02.1 / MODELİN TAHMİNİ</div>
+              <div class="section-title">Duygu dağılımı</div>
+              <div class="section-desc">Metninin üç duygu sınıfındaki model skorları.</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        score_cols = st.columns(3, gap="medium")
+        for col, key in zip(score_cols, ("positive", "neutral", "negative")):
+            label, icon, color = LABELS[key]
+            value = float(score_map.get(key, 0.0)) * 100
+            with col:
+                st.markdown(
+                    f"""
+                    <div class="sentiment-score-card">
+                      <div class="sentiment-score-top">
+                        <span class="sentiment-score-label">{icon} &nbsp;{label}</span>
+                        <span class="sentiment-score-value">{value:.1f}<small>%</small></span>
+                      </div>
+                      <div class="sentiment-score-track">
+                        <div class="sentiment-score-fill" style="width:{value:.1f}%;background:{color}"></div>
+                      </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+        st.caption("Bu değerler modelin sınıflandırma skorlarıdır; kesin olasılık veya güven garantisi değildir.")
 
-        with right:
-            safe_title = html.escape(str(advice.get("title", "Sana özel öneri")))
-            safe_suggestion = html.escape(str(advice.get("suggestion", "")))
-            safe_motivation = html.escape(str(advice.get("motivation", "")))
-            steps_html = "".join(
-                f'<div class="step-card"><div class="step-number">{i}</div>'
-                f'<div class="step-text">{html.escape(str(step))}</div></div>'
-                for i, step in enumerate(advice.get("steps", []), 1)
-            )
-            st.markdown(
-                f"""
-                <div class="recommendation-panel">
-                  <div class="recommendation-eyebrow">✦ SEZGİN'DEN SANA</div>
-                  <div class="recommendation-heading">{safe_title}</div>
-                  <div class="recommendation-body">{safe_suggestion}</div>
-                </div>
-                <div style="font-weight:800;font-size:1rem;margin:.7rem 0 .65rem;color:var(--text-color)">
-                  Bugün deneyebileceğin adımlar
-                </div>
-                {steps_html}
-                <div class="motivation-strip">✧ &nbsp;{safe_motivation}</div>
-                """,
-                unsafe_allow_html=True,
-            )
+        st.markdown(
+            """
+            <div class="section-head">
+              <div class="section-kicker">03 / KİŞİSEL ÖNERİ</div>
+              <div class="section-title">Bir sonraki küçük adımın</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        safe_title = html.escape(str(advice.get("title", "Sana özel öneri")))
+        safe_suggestion = html.escape(str(advice.get("suggestion", "")))
+        safe_motivation = html.escape(str(advice.get("motivation", "")))
+        steps_html = "".join(
+            f'<div class="step-card"><div class="step-number">{i}</div>'
+            f'<div class="step-text">{html.escape(str(step))}</div></div>'
+            for i, step in enumerate(advice.get("steps", []), 1)
+        )
+        st.markdown(
+            f"""
+            <div class="recommendation-panel">
+              <div class="recommendation-eyebrow">✦ SEZGİN'DEN SANA</div>
+              <div class="recommendation-heading">{safe_title}</div>
+              <div class="recommendation-body">{safe_suggestion}</div>
+            </div>
+            <div style="font-weight:800;font-size:1rem;margin:.7rem 0 .65rem;color:var(--text-color)">
+              Bugün deneyebileceğin adımlar
+            </div>
+            {steps_html}
+            <div class="motivation-strip">✧ &nbsp;{safe_motivation}</div>
+            """,
+            unsafe_allow_html=True,
+        )
 
         # Kitap önerileri cümlenin konusu ve duygu tahmini birlikte dikkate alınarak seçilir.
         books = personalized["books"] if personalized and personalized["books"] else recommend_books(cleaned, prediction, topic=topic)

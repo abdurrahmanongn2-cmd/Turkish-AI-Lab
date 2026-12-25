@@ -298,6 +298,84 @@ ADVICE = {
 }
 
 
+# Cümledeki konuya göre seçilen, editör tarafından hazırlanmış kitap kataloğu.
+# Anahtar kelimeler yalnızca öneri eşleştirmesi içindir; psikolojik teşhis değildir.
+BOOK_CATALOG = [
+    {
+        "title": "Atomik Alışkanlıklar", "author": "James Clear",
+        "keywords": ["ertele", "disiplin", "alışkanlık", "hedef", "çalış", "odak", "başla", "başaram", "üretken"],
+        "reason": "Büyük hedefleri küçük ve sürdürülebilir alışkanlıklara dönüştürmeye odaklanır.",
+        "why": "Cümlende hedef, çalışma veya bir şeyi sürdürmekte zorlanma teması öne çıktığı için."
+    },
+    {
+        "title": "İnsanın Anlam Arayışı", "author": "Viktor E. Frankl",
+        "keywords": ["anlam", "amaç", "boşluk", "umutsuz", "hayat", "yaşam", "zor", "kaybet", "gelecek"],
+        "reason": "Zor koşullarda anlam ve kişisel tutum üzerine düşündüren bir eser.",
+        "why": "Yazdıklarında hayatın yönü, anlamı veya zor bir dönemle baş etme teması sezildiği için."
+    },
+    {
+        "title": "Duygusal Zekâ", "author": "Daniel Goleman",
+        "keywords": ["öfke", "sinir", "duygu", "kızgın", "üzgün", "stres", "anla", "kontrol"],
+        "reason": "Duyguları tanıma, anlama ve ilişkilerde yönetme konularını ele alır.",
+        "why": "Cümlende duyguları tanıma ve yönetme konusu öne çıktığı için."
+    },
+    {
+        "title": "Kusurların Hediyeleri", "author": "Brené Brown",
+        "keywords": ["yetersiz", "özgüven", "kendimi", "beğen", "kıyas", "başkaları", "hata", "kusur", "utan"],
+        "reason": "Kusursuz olma baskısı, kendini kabul etme ve cesaret üzerine odaklanır.",
+        "why": "Kendine yönelik beklentiler ve kendini başkalarıyla kıyaslama teması bulunduğu için."
+    },
+    {
+        "title": "Simyacı", "author": "Paulo Coelho",
+        "keywords": ["kararsız", "gelece", "hayal", "hayalim", "yolumu", "seçim", "hedefim", "ne yapacağ"],
+        "reason": "Hayallerin peşinden gitmek ve kendi yolunu aramak üzerine bir roman.",
+        "why": "Cümlende gelecek, seçim yapma veya kendi yönünü bulma konusu öne çıktığı için."
+    },
+    {
+        "title": "İnsan İlişkilerinde Kendini Açma", "author": "Sidney M. Jourard",
+        "keywords": ["yalnız", "arkadaş", "ilişki", "aile", "konuşam", "anlaşıl", "iletişim", "insanlar"],
+        "reason": "Kendini ifade etme ve kişiler arası yakınlık üzerine düşündürür.",
+        "why": "Yazdıklarında iletişim, yakınlık veya anlaşılma ihtiyacı teması bulunduğu için."
+    },
+    {
+        "title": "Mutluluk Tuzağı", "author": "Russ Harris",
+        "keywords": ["kaygı", "endişe", "korku", "panik", "takıntı", "düşünceler", "rahatlayam", "gergin"],
+        "reason": "Zor düşünce ve duygularla mücadele etmek yerine onlarla daha esnek ilişki kurmayı anlatır.",
+        "why": "Cümlende kaygı, endişe veya zihnini meşgul eden düşünceler öne çıktığı için."
+    },
+    {
+        "title": "Şükür Günlüğü", "author": "Janice Kaplan",
+        "keywords": ["mutlu", "şükür", "minnet", "güzel", "başardım", "sevindim", "harika", "iyi ki"],
+        "reason": "Günlük hayattaki olumlu ayrıntıları fark etme ve takdir etme pratiğine odaklanır.",
+        "why": "Cümlende olumlu bir olay veya memnuniyet hissi öne çıktığı için."
+    },
+]
+
+def recommend_books(sentence, sentiment, limit=2):
+    normalized = sentence.casefold()
+    ranked = []
+    for index, book in enumerate(BOOK_CATALOG):
+        score = sum(1 for word in book["keywords"] if word in normalized)
+        if score:
+            ranked.append((score, index, book))
+    ranked.sort(key=lambda item: (-item[0], item[1]))
+    selected = [item[2] for item in ranked[:limit]]
+
+    if len(selected) < limit:
+        fallback = {
+            "positive": ["Şükür Günlüğü", "Atomik Alışkanlıklar"],
+            "neutral": ["Atomik Alışkanlıklar", "Simyacı"],
+            "negative": ["Mutluluk Tuzağı", "Kusurların Hediyeleri"],
+        }.get(sentiment, [])
+        for title in fallback:
+            match = next((book for book in BOOK_CATALOG if book["title"] == title), None)
+            if match and match not in selected:
+                selected.append(match)
+            if len(selected) >= limit:
+                break
+    return selected
+
+
 @st.cache_resource(show_spinner="SEZGİN AI hazırlanıyor…")
 def load_model():
     if not DATA_PATH.exists():
@@ -464,6 +542,36 @@ if submitted:
                 """,
                 unsafe_allow_html=True,
             )
+
+        # Kitap önerileri cümlenin konusu ve duygu tahmini birlikte dikkate alınarak seçilir.
+        books = recommend_books(cleaned, prediction)
+        st.markdown(
+            """
+            <div class="section-head">
+              <div class="section-kicker">03 / SANA ÖZEL OKUMA ÖNERİLERİ</div>
+              <div class="section-title">Bu konuya yakın kitaplar</div>
+              <div class="section-desc">Cümlendeki temalara göre seçilmiş iki okuma önerisi.</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        book_cols = st.columns(len(books)) if books else []
+        for book_col, book in zip(book_cols, books):
+            with book_col:
+                st.markdown(
+                    f"""
+                    <div class="advice-card" style="min-height:220px">
+                      <div class="section-kicker">KİTAP ÖNERİSİ</div>
+                      <div class="advice-title">{book['title']}</div>
+                      <div style="color:#85e2d5;font-size:.86rem;font-weight:700;margin-bottom:.7rem">{book['author']}</div>
+                      <div class="advice-copy">{book['reason']}</div>
+                      <div style="height:1px;background:rgba(139,161,210,.15);margin:1rem 0"></div>
+                      <div class="advice-copy"><strong>Neden önerildi?</strong> {book['why']}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
 
         st.caption(
             "SEZGİN AI bir metin sınıflandırma aracıdır. İroni, alay, argo ve bağlam içeren "

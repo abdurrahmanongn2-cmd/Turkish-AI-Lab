@@ -1,5 +1,6 @@
 from pathlib import Path
-
+import json
+import requests
 import pandas as pd
 import streamlit as st
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -465,6 +466,77 @@ def recommend_books(sentence, sentiment, limit=2, topic=None):
     return selected
 
 
+
+def generate_personalized_guidance(sentence, sentiment):
+    """Metni yalnızca onay sonrası Neon AI Gateway'e gönderir; ham metni kaydetmez."""
+    try:
+        token = st.secrets["NEON_AI_GATEWAY_TOKEN"]
+        base_url = st.secrets["NEON_AI_GATEWAY_BASE_URL"].rstrip("/")
+    except Exception:
+        return None, "AI bağlantı bilgileri henüz eklenmemiş."
+
+    catalog = [
+        {"title": book["title"], "author": book["author"], "reason": book["reason"]}
+        for book in BOOK_CATALOG
+    ]
+    prompt = f"""
+Sen SEZGİN AI için Türkçe, dikkatli ve bağlama duyarlı bir öneri asistanısın.
+Kullanıcının yazdığı metinden klinik teşhis çıkarma; ruh sağlığı tanısı koyma.
+Söylenmeyen olayları veya kişilik özelliklerini varsayma. Ezber/genel tavsiyeler verme.
+Metindeki somut durumu dikkate al; kısa, uygulanabilir, birbirinden farklı 3 adım öner.
+Kitapları yalnızca aşağıdaki katalogdan seç; başlık veya yazar uydurma.
+En fazla 2 kitap seç. Uygun kitap yoksa books boş liste olsun.
+Yanıtı yalnızca geçerli JSON olarak ver:
+{{
+  "title": "Duruma uygun kısa başlık",
+  "insight": "Kullanıcının anlattığı durumu yansıtan 2-3 cümle",
+  "steps": ["Somut adım 1", "Somut adım 2", "Somut adım 3"],
+  "motivation": "Gerçekçi ve yargılamayan kısa kapanış",
+  "books": [{{"title": "Katalogdaki tam kitap adı", "why": "Bu metinle bağlantısını açıklayan kişisel gerekçe"}}]
+}}
+Duygu sınıflandırıcı tahmini: {sentiment}
+Kitap kataloğu: {json.dumps(catalog, ensure_ascii=False)}
+Kullanıcının metni:
+{sentence}
+"""
+    try:
+        response = requests.post(
+            f"{base_url}/v1/chat/completions",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            json={
+                "model": "gpt-5-mini",
+                "messages": [
+                    {"role": "system", "content": "Yalnızca istenen JSON nesnesini döndür. Türkçe yanıt ver."},
+                    {"role": "user", "content": prompt},
+                ],
+                "response_format": {"type": "json_object"},
+                "max_completion_tokens": 700,
+            },
+            timeout=40,
+        )
+        response.raise_for_status()
+        raw = response.json()["choices"][0]["message"]["content"]
+        result = json.loads(raw)
+        if not isinstance(result.get("steps"), list) or not result["steps"]:
+            raise ValueError("Öneri adımları oluşturulamadı.")
+        allowed = {book["title"]: book for book in BOOK_CATALOG}
+        selected_books = []
+        for item in result.get("books", [])[:2]:
+            if isinstance(item, dict) and item.get("title") in allowed:
+                book = dict(allowed[item["title"]])
+                if isinstance(item.get("why"), str) and item["why"].strip():
+                    book["why"] = item["why"].strip()[:400]
+                selected_books.append(book)
+        result["books"] = selected_books
+        result["steps"] = [str(step)[:300] for step in result["steps"][:4]]
+        result["title"] = str(result.get("title", "Sana özel değerlendirme"))[:120]
+        result["insight"] = str(result.get("insight", ""))[:900]
+        result["motivation"] = str(result.get("motivation", ""))[:400]
+        return result, None
+    except Exception:
+        return None, "Kişisel öneri şu anda oluşturulamadı; temel öneriler gösteriliyor."
+
+
 @st.cache_resource(show_spinner="SEZGİN AI hazırlanıyor…")
 def load_model():
     if not DATA_PATH.exists():
@@ -557,6 +629,9 @@ for col, (label, example) in zip(example_cols, examples):
     if col.button(label, use_container_width=True):
         st.session_state.example_text = example
 
+st.info("Gelişmiş kişisel öneri için metnin, onay verdiğinde Neon AI Gateway üzerinden harici bir yapay zekâ hizmetine gönderilir. Metin bu uygulamada öneri üretmek amacıyla ayrıca kaydedilmez.")
+use_ai_advice = st.checkbox("Metnimi kişisel öneri oluşturulması için yapay zekâ hizmetine göndermeyi kabul ediyorum.", value=False)
+
 with st.form("sentiment_form"):
     sentence = st.text_area(
         "Analiz edilecek metin",
@@ -580,6 +655,19 @@ if submitted:
         display, symbol, accent = LABELS[prediction]
         topic = detect_topic(cleaned)
         advice = TOPIC_ADVICE.get(topic, ADVICE[prediction])
+        personalized = None
+        if use_ai_advice:
+            with st.spinner("SEZGİN yazdıklarını değerlendiriyor…"):
+                personalized, ai_error = generate_personalized_guidance(cleaned, prediction)
+            if ai_error:
+                st.warning(ai_error)
+        if personalized:
+            advice = {
+                "title": personalized["title"],
+                "suggestion": personalized["insight"],
+                "steps": personalized["steps"],
+                "motivation": personalized["motivation"],
+            }
 
         st.markdown(
             f"""
@@ -634,7 +722,7 @@ if submitted:
             )
 
         # Kitap önerileri cümlenin konusu ve duygu tahmini birlikte dikkate alınarak seçilir.
-        books = recommend_books(cleaned, prediction, topic=topic)
+        books = personalized["books"] if personalized and personalized["books"] else recommend_books(cleaned, prediction, topic=topic)
         st.markdown(
             """
             <div class="section-head">

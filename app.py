@@ -351,7 +351,92 @@ BOOK_CATALOG = [
     },
 ]
 
-def recommend_books(sentence, sentiment, limit=2):
+
+# Cümledeki yaşam konusunu duygu sınıfından bağımsız belirle.
+TOPIC_RULES = {
+    "exam": ["sınav", "vize", "final", "ders", "notum", "not alam", "ödev", "üniversite", "okul", "test"],
+    "confidence": ["özgüven", "yetersiz", "başaram", "becerem", "kendime güven", "kendimi değersiz", "kıyas", "başkaları benden"],
+    "future": ["gelecek", "kararsız", "hangi yolu", "ne yapacağ", "meslek", "kariyer", "hayatımın yönü", "seçim yap"],
+    "loneliness": ["yalnız", "kimsem yok", "anlaşılm", "arkadaşım yok", "dışlan", "tek başıma", "sohbet edecek"],
+    "relationship": ["sevgilim", "ilişkim", "ayrıld", "terk etti", "ailem", "annem", "babam", "arkadaşım", "tartışt"],
+    "stress": ["stres", "kaygı", "endişe", "panik", "yetiştirem", "bunald", "çok yoruldum", "uyuyam"],
+    "motivation": ["isteksiz", "motivasyon", "ertele", "başlayam", "üşen", "sıkıldım", "aynı şeyleri"],
+    "success": ["başardım", "kazandım", "terfi", "mezun oldum", "kabul edildim", "başarı", "hedefime ulaştım"],
+}
+
+TOPIC_ADVICE = {
+    "exam": {
+        "title": "Bütün yükü aynı anda taşımaya çalışma.",
+        "suggestion": "Sınav ve ders baskısı yaşıyor olabilirsin. Şu an tüm konuları bitirmeyi düşünmek yerine, en çok zorlandığın tek konuyu belirleyip küçük bir çalışma oturumu yap.",
+        "steps": ["En çok zorlandığın konuyu tek cümleyle yaz.", "25 dakika yalnızca o konuya çalış; sonra 5 dakika ara ver.", "Çalışmanın sonunda kitaba bakmadan 3 soru çöz veya konuyu kendine anlat.", "Yanlışlarını başarısızlık değil, bir sonraki çalışma için yol haritası olarak kullan."],
+        "motivation": "Bir sınav sonucu senin kapasitenin tamamını ölçmez."
+    },
+    "confidence": {
+        "title": "Kendini tek bir ölçüte göre değerlendirme.",
+        "suggestion": "Kendine güveninin sarsıldığını anlatıyorsun. Başkalarının ilerleyişiyle kendi başlangıç noktanı karşılaştırmak adil değil. Bugün kendi gelişimini gösterecek küçük ve somut bir kanıt bul.",
+        "steps": ["Son bir ayda öğrendiğin veya daha iyi yaptığın bir şeyi yaz.", "Kendini kıyasladığın kişiden bir süreliğine uzaklaşıp kendi hedefini belirle.", "Yapabildiğin küçük bir işi tamamla ve bunu küçümseme.", "Seni sürekli değersiz hissettiren düşüncenin kanıtlarını ve karşı kanıtlarını ayrı ayrı yaz."],
+        "motivation": "Değerin, bugün ne kadar başarılı olduğuna bağlı değil."
+    },
+    "future": {
+        "title": "Şimdilik bütün hayatını değil, sıradaki adımı seç.",
+        "suggestion": "Geleceğin belirsiz görünmesi karar vermeyi zorlaştırabilir. Kesin bir yaşam planı bulmak zorunda değilsin; seçenekleri küçük denemelerle tanımak daha gerçekçi olabilir.",
+        "steps": ["Aklındaki iki seçeneği ve her birinin seni neden çektiğini yaz.", "Her seçenek için bu hafta yapabileceğin küçük bir araştırma veya deneme belirle.", "Güvendiğin ve o alanı tanıyan biriyle konuş.", "Karar için kendine bir tarih koy; o zamana kadar bilgi topla."],
+        "motivation": "Yolunu bulmak için tüm yolu şimdiden görmek zorunda değilsin."
+    },
+    "loneliness": {
+        "title": "Bağ kurmak için küçük bir kapı arala.",
+        "suggestion": "Yalnız veya anlaşılmamış hissetmek ağır gelebilir. Büyük bir sosyal çevre kurmaya çalışmak yerine, iletişim kurabileceğin tek bir güvenilir kişiden başlamak daha kolay olabilir.",
+        "steps": ["Aklına gelen güvendiğin bir kişiye kısa bir mesaj gönder.", "Konuşurken çözüm beklemeden nasıl hissettiğini açıkça söyle.", "İlgi duyduğun bir etkinlikte veya toplulukta küçük bir katılım hedefi koy.", "Bu duygu uzun sürüyor ve günlük hayatını etkiliyorsa destek almayı düşün."],
+        "motivation": "Yakınlık, kalabalıkta değil güvenli ve samimi bağlarda büyür."
+    },
+    "relationship": {
+        "title": "Önce neye ihtiyaç duyduğunu netleştir.",
+        "suggestion": "Cümlende bir ilişki veya yakın çevre konusu öne çıkıyor. Hemen karşı tarafın ne düşündüğünü çözmeye çalışmak yerine, seni neyin incittiğini ve neye ihtiyaç duyduğunu belirlemek işe yarayabilir.",
+        "steps": ["Seni rahatsız eden olayı yorum katmadan tarif et.", "Bu olayın sende oluşturduğu duyguyu ve ihtiyacını belirle.", "Uygun olduğunda suçlayıcı olmayan, açık bir dille konuş.", "Kendi sınırlarını ve karşılıklı saygı beklentini gözden geçir."],
+        "motivation": "Sağlıklı iletişim, kendi ihtiyacını da karşı tarafı da duyabilmekle başlar."
+    },
+    "stress": {
+        "title": "Zihnindeki yükü parçalara ayır.",
+        "suggestion": "Kaygı veya yoğun baskı yaşadığında her şeyi aynı anda çözmeye çalışmak yükü artırabilir. Önce şu an kontrol edebileceğin tek noktayı ayır.",
+        "steps": ["Aklını meşgul edenleri kâğıda dök.", "Kontrol edebildiklerinin yanına bir işaret koy.", "Bugün için yalnızca bir küçük adım seç.", "Uyku, dinlenme ve günlük düzenin belirgin biçimde bozuluyorsa güvendiğin birinden veya uzmandan destek al."],
+        "motivation": "Her şeyi bugün çözmek zorunda değilsin."
+    },
+    "motivation": {
+        "title": "Başlamak için istek gelmesini bekleme.",
+        "suggestion": "Erteleme veya isteksizlik yaşıyor olabilirsin. Büyük bir hedef gözünde büyüyorsa, başlangıcı o kadar küçült ki yapmak için uzun bir hazırlık gerektirmesin.",
+        "steps": ["Yapman gereken işi 5 dakikalık ilk adıma indir.", "Telefonunu ve dikkat dağıtıcıları kısa süreliğine uzaklaştır.", "Beş dakika sonunda devam edip etmeyeceğine yeniden karar ver.", "Tamamladığın küçük ilerlemeleri görünür biçimde işaretle."],
+        "motivation": "Motivasyon bazen başlamadan önce değil, başladıktan sonra gelir."
+    },
+    "success": {
+        "title": "Başarının sende bıraktığı şeyi fark et.",
+        "suggestion": "Güzel bir gelişme yaşadığını anlatıyorsun. Bu başarının arkasındaki davranışları fark etmek, benzer sonuçları gelecekte de oluşturabilmene yardımcı olabilir.",
+        "steps": ["Bu sonuca ulaşmanda etkili olan iki davranışı yaz.", "Bu başarıyı değer verdiğin biriyle paylaş.", "Kendine küçük ve anlamlı bir kutlama yap.", "Bir sonraki hedefini belirlemeden önce bu anın tadını çıkar."],
+        "motivation": "Başarını fark etmek, bir sonraki adımın için sağlam bir temel oluşturur."
+    }
+}
+
+TOPIC_BOOKS = {
+    "exam": ["Atomik Alışkanlıklar", "Duygusal Zekâ"],
+    "confidence": ["Kusurların Hediyeleri", "Mutluluk Tuzağı"],
+    "future": ["Simyacı", "İnsanın Anlam Arayışı"],
+    "loneliness": ["İnsan İlişkilerinde Kendini Açma", "Duygusal Zekâ"],
+    "relationship": ["İnsan İlişkilerinde Kendini Açma", "Duygusal Zekâ"],
+    "stress": ["Mutluluk Tuzağı", "Duygusal Zekâ"],
+    "motivation": ["Atomik Alışkanlıklar", "İnsanın Anlam Arayışı"],
+    "success": ["Atomik Alışkanlıklar", "Şükür Günlüğü"],
+}
+
+def detect_topic(sentence):
+    normalized = sentence.casefold()
+    scores = {
+        topic: sum(1 for keyword in keywords if keyword in normalized)
+        for topic, keywords in TOPIC_RULES.items()
+    }
+    best_topic = max(scores, key=scores.get)
+    return best_topic if scores[best_topic] > 0 else None
+
+
+def recommend_books(sentence, sentiment, limit=2, topic=None):
     normalized = sentence.casefold()
     ranked = []
     for index, book in enumerate(BOOK_CATALOG):
@@ -360,6 +445,10 @@ def recommend_books(sentence, sentiment, limit=2):
             ranked.append((score, index, book))
     ranked.sort(key=lambda item: (-item[0], item[1]))
     selected = [item[2] for item in ranked[:limit]]
+    if topic in TOPIC_BOOKS:
+        topic_titles = TOPIC_BOOKS[topic]
+        selected = [next(book for book in BOOK_CATALOG if book["title"] == title)
+                    for title in topic_titles if any(book["title"] == title for book in BOOK_CATALOG)]
 
     if len(selected) < limit:
         fallback = {
@@ -489,7 +578,8 @@ if submitted:
         classes = model.named_steps["classifier"].classes_
         score_map = dict(zip(classes, scores))
         display, symbol, accent = LABELS[prediction]
-        advice = ADVICE[prediction]
+        topic = detect_topic(cleaned)
+        advice = TOPIC_ADVICE.get(topic, ADVICE[prediction])
 
         st.markdown(
             f"""
@@ -544,7 +634,7 @@ if submitted:
             )
 
         # Kitap önerileri cümlenin konusu ve duygu tahmini birlikte dikkate alınarak seçilir.
-        books = recommend_books(cleaned, prediction)
+        books = recommend_books(cleaned, prediction, topic=topic)
         st.markdown(
             """
             <div class="section-head">

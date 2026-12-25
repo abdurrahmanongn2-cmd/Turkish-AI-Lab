@@ -22,18 +22,19 @@ st.markdown(
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
     :root {
-      --ink: #edf3ff;
-      --muted: #9ba9c4;
-      --line: rgba(151, 174, 220, .16);
-      --panel: rgba(16, 27, 49, .78);
-      --cyan: #64e5d3;
-      --violet: #9b8cff;
+      --ink: #f7f5ff;
+      --muted: #c1c5e8;
+      --line: rgba(180, 156, 255, .28);
+      --panel: rgba(25, 24, 62, .86);
+      --cyan: #39f5d6;
+      --violet: #b36bff;
     }
     .stApp {
       background:
-        radial-gradient(ellipse at 12% 0%, rgba(59, 100, 180, .22), transparent 34%),
-        radial-gradient(ellipse at 92% 14%, rgba(89, 65, 170, .20), transparent 30%),
-        linear-gradient(160deg, #080f1d 0%, #0b1425 48%, #0a1020 100%);
+        radial-gradient(ellipse at 8% 4%, rgba(0, 226, 255, .25), transparent 34%),
+        radial-gradient(ellipse at 92% 12%, rgba(170, 65, 255, .30), transparent 32%),
+        radial-gradient(ellipse at 52% 100%, rgba(255, 54, 160, .15), transparent 38%),
+        linear-gradient(145deg, #090d27 0%, #15103a 48%, #0c1635 100%);
       color: var(--ink);
       font-family: 'DM Sans', sans-serif;
     }
@@ -49,8 +50,8 @@ st.markdown(
     .brand-icon {
       width:46px; height:46px; display:grid; place-items:center;
       border-radius:15px; font-size:1.35rem;
-      background:linear-gradient(140deg,#5de2d0,#8276ff);
-      box-shadow:0 8px 30px rgba(87, 132, 255, .28);
+      background:linear-gradient(135deg,#24f0d0 0%,#5b8cff 52%,#d66bff 100%);
+      box-shadow:0 8px 34px rgba(113, 92, 255, .48);
     }
     .brand-title {
       font-family:'Space Grotesk',sans-serif; font-weight:700;
@@ -59,7 +60,7 @@ st.markdown(
     .brand-title span { color:#7fe6d9; }
     .top-pill {
       border:1px solid rgba(111, 224, 207, .25);
-      background:rgba(58, 187, 166, .08); color:#9af0df;
+      background:rgba(20, 235, 205, .14); color:#8effe9;
       border-radius:999px; padding:.45rem .8rem; font-size:.76rem;
       letter-spacing:.04em; font-weight:700;
     }
@@ -67,9 +68,10 @@ st.markdown(
       position:relative; overflow:hidden; padding:3.1rem 3.2rem;
       border:1px solid var(--line); border-radius:28px;
       background:
-        radial-gradient(circle at 84% 20%, rgba(116, 103, 255, .22), transparent 28%),
-        radial-gradient(circle at 72% 100%, rgba(68, 215, 194, .12), transparent 34%),
-        linear-gradient(120deg, rgba(20, 36, 65, .96), rgba(16, 25, 49, .91));
+        radial-gradient(circle at 84% 18%, rgba(190, 78, 255, .34), transparent 30%),
+        radial-gradient(circle at 72% 100%, rgba(0, 239, 214, .22), transparent 36%),
+        radial-gradient(circle at 8% 0%, rgba(57, 130, 255, .24), transparent 38%),
+        linear-gradient(120deg, rgba(24, 31, 77, .98), rgba(31, 20, 70, .96));
       box-shadow:0 24px 80px rgba(0,0,0,.20);
       margin-bottom:2rem;
     }
@@ -83,7 +85,7 @@ st.markdown(
       letter-spacing:-.065em; margin:0 0 1rem; max-width:720px;
     }
     .hero h1 span {
-      background:linear-gradient(90deg,#77e8d7,#a89bff);
+      background:linear-gradient(90deg,#35f4d5 0%,#64a1ff 48%,#e18aff 100%);
       -webkit-background-clip:text; background-clip:text; color:transparent;
     }
     .hero-copy { color:#b4c1d8; font-size:1.05rem; line-height:1.8; max-width:650px; }
@@ -125,13 +127,13 @@ st.markdown(
     div[data-testid="stFormSubmitButton"] button {
       min-height:3.2rem; border:0 !important; border-radius:13px !important;
       color:#071521 !important; font-weight:800 !important; font-size:1rem !important;
-      background:linear-gradient(100deg,#72e6d5,#9a91ff) !important;
-      box-shadow:0 10px 30px rgba(92, 190, 190, .18);
+      background:linear-gradient(100deg,#27f0cf 0%,#6c8dff 52%,#d879ff 100%) !important;
+      box-shadow:0 12px 34px rgba(125, 92, 255, .34);
     }
     div[data-testid="stFormSubmitButton"] button:hover { filter:brightness(1.06); }
     .result-shell {
       border:1px solid rgba(139,161,210,.18); border-radius:22px;
-      background:linear-gradient(145deg,rgba(19,32,56,.96),rgba(13,23,42,.96));
+      background:linear-gradient(145deg,rgba(34,35,91,.97),rgba(22,27,67,.97));
       padding:1.5rem 1.6rem; margin-top:1.4rem;
       box-shadow:0 18px 55px rgba(0,0,0,.18);
     }
@@ -143,13 +145,13 @@ st.markdown(
     .result-note { color:#a9b7d0; font-size:.9rem; line-height:1.6; }
     .score-card, .advice-card {
       border:1px solid rgba(139,161,210,.16); border-radius:18px;
-      background:rgba(15,27,48,.78); padding:1.25rem 1.35rem;
+      background:linear-gradient(145deg,rgba(32,39,91,.88),rgba(30,25,76,.88)); padding:1.25rem 1.35rem;
       height:100%;
     }
     .score-heading { color:#e8efff; font-weight:700; margin-bottom:.8rem; }
     .score-row { display:flex; justify-content:space-between; color:#b7c4dc; font-size:.9rem; margin:.8rem 0 .35rem; }
     .score-track { height:7px; border-radius:99px; background:rgba(155,174,213,.13); overflow:hidden; }
-    .score-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#65dfd0,#9c91ff); }
+    .score-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#25efd0 0%,#668dff 55%,#d27bff 100%); }
     .advice-title { color:#f2f5ff; font-size:1.1rem; font-weight:700; margin:.35rem 0 .6rem; }
     .advice-copy { color:#b4c1d8; font-size:.93rem; line-height:1.75; }
     .footer {

@@ -602,6 +602,46 @@ Kullanıcının metni:
         return None, "Kişisel öneri şu anda oluşturulamadı; temel öneriler gösteriliyor."
 
 
+def generate_chat_reply(history):
+    """Sohbet geçmişini Neon AI Gateway'e iletir; uygulamada kalıcı olarak saklamaz."""
+    try:
+        token = st.secrets["NEON_AI_GATEWAY_TOKEN"]
+        base_url = st.secrets["NEON_AI_GATEWAY_BASE_URL"].rstrip("/")
+    except Exception:
+        return None, "Sohbet bağlantısı henüz yapılandırılmamış."
+
+    system_prompt = """
+Sen SEZGİN AI'nin Türkçe sohbet asistanısın.
+Sıcak, saygılı, yargılamayan ve doğal bir dille konuş.
+Kullanıcının anlattıklarını dikkatle takip et; genel ve birbirini tekrarlayan tavsiyeler yerine
+önce onun somut durumuna cevap ver. Gerekirse tek seferde yalnızca bir netleştirici soru sor.
+Klinik teşhis koyma, ilaç veya tedavi önerme, kendini psikolog ya da doktor olarak tanıtma.
+Kullanıcı kendine zarar verme veya acil tehlikeden söz ederse bunu ciddiye al;
+yalnız kalmamasını, güvendiği bir kişiye ve bulunduğu yerdeki acil yardım hizmetlerine
+başvurmasını söyle. Kısa ama faydalı yanıtlar ver; Türkçe konuş.
+"""
+    messages = [{"role": "system", "content": system_prompt}]
+    messages.extend(history[-12:])
+    try:
+        response = requests.post(
+            f"{base_url}/v1/chat/completions",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            json={
+                "model": "gpt-5-mini",
+                "messages": messages,
+                "max_completion_tokens": 700,
+            },
+            timeout=45,
+        )
+        response.raise_for_status()
+        answer = response.json()["choices"][0]["message"]["content"]
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError("Boş yanıt alındı.")
+        return answer.strip()[:4000], None
+    except Exception:
+        return None, "Şu anda yanıt oluşturamadım. Biraz sonra tekrar deneyebilir misin?"
+
+
 @st.cache_resource(show_spinner="SEZGİN AI hazırlanıyor…")
 def load_model():
     if not DATA_PATH.exists():
@@ -855,6 +895,67 @@ if submitted:
             "SEZGİN AI bir metin sınıflandırma aracıdır. İroni, alay, argo ve bağlam içeren "
             "cümlelerde yanılabilir. Öneriler geneldir; profesyonel danışmanlık yerine geçmez."
         )
+
+# SEZGİN ile sohbet
+st.markdown(
+    """
+    <div class="section-head">
+      <div class="section-kicker">04 / SEZGİN İLE SOHBET</div>
+      <div class="section-title">Aklındakileri konuşmaya devam et.</div>
+      <div class="section-desc">Sorularını sorabilir, analiz sonucunu açabilir veya sadece sohbet edebilirsin.</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.info(
+    "Sohbet mesajların yanıt oluşturulması için Neon AI Gateway üzerinden harici bir yapay zekâ hizmetine gönderilir. "
+    "Bu uygulama sohbet geçmişini veritabanına kaydetmez; geçmiş yalnızca açık oturum boyunca tutulur."
+)
+chat_consent = st.checkbox(
+    "Sohbet mesajlarımın yapay zekâ hizmetine gönderilmesini kabul ediyorum.",
+    value=False,
+    key="sezgin_chat_consent",
+)
+
+if "sezgin_chat_messages" not in st.session_state:
+    st.session_state.sezgin_chat_messages = []
+
+chat_tools_col, _ = st.columns([1, 4])
+with chat_tools_col:
+    if st.button("Sohbeti temizle", use_container_width=True, key="clear_sezgin_chat"):
+        st.session_state.sezgin_chat_messages = []
+        st.rerun()
+
+chat_prompt = st.chat_input(
+    "SEZGİN'e bir şey sor...",
+    max_chars=1200,
+    disabled=not chat_consent,
+)
+
+if chat_prompt:
+    st.session_state.sezgin_chat_messages.append(
+        {"role": "user", "content": chat_prompt.strip()}
+    )
+    with st.spinner("SEZGİN düşünüyor…"):
+        chat_answer, chat_error = generate_chat_reply(st.session_state.sezgin_chat_messages)
+    if chat_answer:
+        st.session_state.sezgin_chat_messages.append(
+            {"role": "assistant", "content": chat_answer}
+        )
+    elif chat_error:
+        st.warning(chat_error)
+
+if not st.session_state.sezgin_chat_messages:
+    st.caption("Sohbeti başlatmak için aşağıya bir mesaj yaz. Örneğin: “Son zamanlarda kendimi biraz yalnız hissediyorum. Nereden başlamalıyım?”")
+else:
+    for chat_message in st.session_state.sezgin_chat_messages:
+        with st.chat_message(chat_message["role"]):
+            st.markdown(chat_message["content"])
+
+st.caption(
+    "SEZGİN AI destekleyici bir sohbet aracıdır; psikolojik değerlendirme veya profesyonel destek yerine geçmez."
+)
 
 st.markdown(
     """

@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import html
 import requests
 import pandas as pd
 import streamlit as st
@@ -173,6 +174,44 @@ st.markdown(
     .score-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#25efd0 0%,#668dff 55%,#d27bff 100%); }
     .advice-title { color:var(--text-color, #f2f5ff); font-size:1.1rem; font-weight:700; margin:.35rem 0 .6rem; }
     .advice-copy { color:#b4c1d8; font-size:.93rem; line-height:1.75; }
+    .recommendation-panel {
+      position:relative; overflow:hidden; border:1px solid rgba(112,220,211,.24);
+      border-radius:22px; padding:1.35rem 1.45rem; margin:.6rem 0 1rem;
+      background:linear-gradient(135deg,rgba(24,54,77,.76),rgba(43,35,83,.78));
+      box-shadow:0 14px 38px rgba(0,0,0,.13);
+    }
+    .recommendation-panel:before {
+      content:""; position:absolute; width:150px; height:150px; right:-65px; top:-75px;
+      border-radius:50%; background:rgba(41,222,199,.10); pointer-events:none;
+    }
+    .recommendation-eyebrow { color:#76dfd2; font-size:.7rem; font-weight:800; letter-spacing:.15em; }
+    .recommendation-heading { color:#f3f6ff; font-family:'Space Grotesk',sans-serif; font-size:1.25rem; font-weight:700; margin:.45rem 0 .65rem; }
+    .recommendation-body { color:#c0cbe0; font-size:.94rem; line-height:1.8; }
+    .step-card {
+      display:flex; align-items:flex-start; gap:.8rem; padding:.9rem 1rem;
+      margin:.55rem 0; border:1px solid rgba(139,161,210,.17);
+      border-radius:15px; background:rgba(255,255,255,.035);
+    }
+    .step-number {
+      flex:0 0 30px; width:30px; height:30px; display:grid; place-items:center;
+      border-radius:10px; color:#082a31; font-weight:800; font-size:.82rem;
+      background:linear-gradient(135deg,#45e6cf,#8b9cff);
+    }
+    .step-text { color:#d5def0; font-size:.91rem; line-height:1.65; padding-top:.18rem; }
+    .motivation-strip {
+      border-left:3px solid #55d9ca; border-radius:0 14px 14px 0;
+      background:rgba(47,196,181,.09); padding:1rem 1.1rem;
+      color:#aeece3; font-size:.92rem; line-height:1.7; margin-top:.9rem;
+    }
+    .book-card {
+      height:100%; min-height:245px; border:1px solid rgba(139,161,210,.2);
+      border-radius:19px; padding:1.25rem; background:linear-gradient(145deg,rgba(38,48,91,.76),rgba(37,30,77,.8));
+      box-shadow:0 12px 32px rgba(0,0,0,.11);
+    }
+    .book-number { color:#86e6db; font-size:.72rem; font-weight:800; letter-spacing:.14em; }
+    .book-title { color:#f4f6ff; font-family:'Space Grotesk',sans-serif; font-size:1.18rem; font-weight:700; line-height:1.35; margin:.65rem 0 .3rem; }
+    .book-author { color:#8de4d9; font-size:.86rem; font-weight:700; margin-bottom:.85rem; }
+    .book-reason { color:#c0cbe0; font-size:.9rem; line-height:1.7; }
     .footer {
       border-top:1px solid rgba(139,161,210,.13); margin-top:3.2rem;
       padding-top:1.35rem; display:flex; justify-content:space-between;
@@ -237,6 +276,13 @@ if st.session_state.sezgin_light_theme:
           color: #56617f !important;
         }
         .result-value, .score-heading, .advice-title { color: #202747 !important; }
+        .recommendation-panel, .book-card {
+          background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(239,245,255,.98)) !important;
+          border-color:#d5dcef !important; box-shadow:0 14px 35px rgba(70,82,150,.08) !important;
+        }
+        .recommendation-heading, .book-title { color:#202747 !important; }
+        .recommendation-body, .step-text, .book-reason { color:#53617e !important; }
+        .motivation-strip { color:#176f69 !important; background:rgba(35,184,166,.10) !important; }
         .footer { color: #66718e !important; border-color: #d7deef !important; }
         .footer strong { color: #303b5b !important; }
         .footer a { color: #087f78 !important; }
@@ -703,20 +749,26 @@ if submitted:
             st.markdown("\n".join(score_html), unsafe_allow_html=True)
 
         with right:
+            safe_title = html.escape(str(advice.get("title", "Sana özel öneri")))
+            safe_suggestion = html.escape(str(advice.get("suggestion", "")))
+            safe_motivation = html.escape(str(advice.get("motivation", "")))
+            steps_html = "".join(
+                f'<div class="step-card"><div class="step-number">{i}</div>'
+                f'<div class="step-text">{html.escape(str(step))}</div></div>'
+                for i, step in enumerate(advice.get("steps", []), 1)
+            )
             st.markdown(
                 f"""
-                <div class="advice-card">
-                  <div class="section-kicker">SANA KÜÇÜK BİR NOT</div>
-                  <div class="advice-title">{advice['title']}</div>
-                  <div class="advice-copy">{advice['suggestion']}</div>
-                  <div style="height:1px;background:rgba(139,161,210,.15);margin:1rem 0"></div>
-                  <div style="font-weight:700;margin-bottom:.65rem;color:var(--text-color, #e8efff)">Deneyebileceğin adımlar</div>
-                  <ul style="padding-left:1.2rem;margin:.2rem 0 1rem;color:var(--text-color, #b4c1d8);line-height:1.85">
-                    {''.join(f'<li style="margin-bottom:.35rem">{step}</li>' for step in advice['steps'])}
-                  </ul>
-                  <div style="height:1px;background:rgba(139,161,210,.15);margin:1rem 0"></div>
-                  <div style="color:#85e2d5;font-size:.88rem;line-height:1.6">✧ &nbsp;{advice['motivation']}</div>
+                <div class="recommendation-panel">
+                  <div class="recommendation-eyebrow">✦ SEZGİN'DEN SANA</div>
+                  <div class="recommendation-heading">{safe_title}</div>
+                  <div class="recommendation-body">{safe_suggestion}</div>
                 </div>
+                <div style="font-weight:800;font-size:1rem;margin:.7rem 0 .65rem;color:var(--text-color)">
+                  Bugün deneyebileceğin adımlar
+                </div>
+                {steps_html}
+                <div class="motivation-strip">✧ &nbsp;{safe_motivation}</div>
                 """,
                 unsafe_allow_html=True,
             )
@@ -728,27 +780,35 @@ if submitted:
             <div class="section-head">
               <div class="section-kicker">03 / SANA ÖZEL OKUMA ÖNERİLERİ</div>
               <div class="section-title">Bu konuya yakın kitaplar</div>
-              <div class="section-desc">Cümlendeki temalara göre seçilmiş iki okuma önerisi.</div>
+              <div class="section-desc">Cümlendeki temalara göre seçilmiş okuma önerileri.</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        book_cols = st.columns(len(books)) if books else []
-        for book_col, book in zip(book_cols, books):
-            with book_col:
-                st.markdown(
-                    f"""
-                    <div class="advice-card" style="min-height:220px">
-                      <div class="section-kicker">KİTAP ÖNERİSİ</div>
-                      <div class="advice-title">{book['title']}</div>
-                      <div style="color:#85e2d5;font-size:.86rem;font-weight:700;margin-bottom:.7rem">{book['author']}</div>
-                      <div class="advice-copy">{book['reason']}</div>
-                      <div style="height:1px;background:rgba(139,161,210,.15);margin:1rem 0"></div>
-                      <div class="advice-copy"><strong>Neden önerildi?</strong> {book['why']}</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+        books = personalized["books"] if personalized and personalized["books"] else recommend_books(cleaned, prediction, topic=topic)
+        if books:
+            book_cols = st.columns(min(len(books), 2), gap="medium")
+            for index, book in enumerate(books):
+                with book_cols[index % 2]:
+                    title = html.escape(str(book.get("title", "Kitap")))
+                    author = html.escape(str(book.get("author", "")))
+                    reason = html.escape(str(book.get("reason", "")))
+                    why = html.escape(str(book.get("why", "")))
+                    st.markdown(
+                        f"""
+                        <div class="book-card">
+                          <div class="book-number">ÖNERİ {index + 1:02d} &nbsp;·&nbsp; OKUMA LİSTESİ</div>
+                          <div class="book-title">{title}</div>
+                          <div class="book-author">{author}</div>
+                          <div class="book-reason">{reason}</div>
+                          <div style="height:1px;background:rgba(139,161,210,.2);margin:1rem 0"></div>
+                          <div class="book-reason"><strong>Neden sana uygun?</strong><br>{why}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+        else:
+            st.info("Bu metin için şu anda uygun bir kitap önerisi bulunamadı.")
 
 
         st.caption(

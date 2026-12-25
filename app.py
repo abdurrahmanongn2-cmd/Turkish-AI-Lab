@@ -22,7 +22,10 @@ if "sezgin_light_theme" not in st.session_state:
 
 theme_col, _ = st.columns([1, 5])
 with theme_col:
-    st.toggle("☀️ Açık tema", key="sezgin_light_theme")
+    theme_label = "🌙 Koyu temaya geç" if st.session_state.sezgin_light_theme else "☀️ Açık temaya geç"
+    if st.button(theme_label, key="sezgin_theme_button", use_container_width=True):
+        st.session_state.sezgin_light_theme = not st.session_state.sezgin_light_theme
+        st.rerun()
 
 st.markdown(
     """

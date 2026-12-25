@@ -20,12 +20,19 @@ st.set_page_config(
 if "sezgin_light_theme" not in st.session_state:
     st.session_state.sezgin_light_theme = False
 
+def toggle_sezgin_theme():
+    st.session_state.sezgin_light_theme = not st.session_state.sezgin_light_theme
+
 theme_col, _ = st.columns([1, 5])
 with theme_col:
     theme_label = "🌙 Koyu temaya geç" if st.session_state.sezgin_light_theme else "☀️ Açık temaya geç"
-    if st.button(theme_label, key="sezgin_theme_button", use_container_width=True):
-        st.session_state.sezgin_light_theme = not st.session_state.sezgin_light_theme
-        st.rerun()
+    st.button(
+        theme_label,
+        key="sezgin_theme_button",
+        use_container_width=True,
+        on_click=toggle_sezgin_theme,
+        help="SEZGİN AI görünümünü açık ve koyu tema arasında değiştirir.",
+    )
 
 st.markdown(
     """

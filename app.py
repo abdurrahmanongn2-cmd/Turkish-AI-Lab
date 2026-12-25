@@ -16,6 +16,14 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# SEZGİN AI tema kontrolü
+if "sezgin_light_theme" not in st.session_state:
+    st.session_state.sezgin_light_theme = False
+
+theme_col, _ = st.columns([1, 5])
+with theme_col:
+    st.toggle("☀️ Açık tema", key="sezgin_light_theme")
+
 st.markdown(
     """
     <style>
@@ -174,6 +182,57 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+if st.session_state.sezgin_light_theme:
+    st.markdown(
+        """
+        <style>
+        .stApp {
+          background:
+            radial-gradient(ellipse at 8% 4%, rgba(0, 205, 190, .13), transparent 34%),
+            radial-gradient(ellipse at 92% 12%, rgba(160, 100, 255, .13), transparent 32%),
+            linear-gradient(145deg, #f4f7ff 0%, #edf3ff 52%, #fbf0ff 100%) !important;
+          color: #202747 !important;
+        }
+        .hero {
+          background:
+            radial-gradient(circle at 84% 18%, rgba(190, 78, 255, .20), transparent 30%),
+            radial-gradient(circle at 72% 100%, rgba(0, 190, 170, .16), transparent 36%),
+            linear-gradient(120deg, #ffffff, #e9edff) !important;
+          border-color: rgba(105, 116, 180, .24) !important;
+          box-shadow: 0 24px 70px rgba(70, 82, 150, .12) !important;
+        }
+        .hero h1 { color: #202747 !important; }
+        .hero-copy, .section-desc { color: #56617f !important; }
+        .section-title { color: #202747 !important; }
+        .section-kicker, .hero-kicker { color: #087f78 !important; }
+        .top-pill { color: #087f78 !important; background: rgba(25, 190, 170, .12) !important; }
+        div[data-testid="stTextArea"] textarea {
+          background: #ffffff !important; color: #202747 !important;
+          border-color: #cbd4ec !important;
+        }
+        div[data-testid="stTextArea"] label { color: #34405f !important; }
+        .stButton > button {
+          background: #ffffff !important; color: #273252 !important;
+          border-color: #cbd4ec !important;
+        }
+        .stButton > button:hover { background: #e8f8f6 !important; color: #172746 !important; }
+        .result-shell, .score-card, .advice-card {
+          background: rgba(255,255,255,.94) !important;
+          border-color: #d5dcef !important;
+          box-shadow: 0 16px 45px rgba(70,82,150,.09) !important;
+        }
+        .result-label, .result-note, .score-row, .advice-copy {
+          color: #56617f !important;
+        }
+        .result-value, .score-heading, .advice-title { color: #202747 !important; }
+        .footer { color: #66718e !important; border-color: #d7deef !important; }
+        .footer strong { color: #303b5b !important; }
+        .footer a { color: #087f78 !important; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 LABELS = {
     "positive": ("Olumlu", "✦", "#62dec9"),

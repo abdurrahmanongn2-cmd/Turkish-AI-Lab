@@ -22,20 +22,20 @@ st.markdown(
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
     :root {
-      --ink: #f7f5ff;
-      --muted: #c1c5e8;
-      --line: rgba(180, 156, 255, .28);
-      --panel: rgba(25, 24, 62, .86);
-      --cyan: #39f5d6;
-      --violet: #b36bff;
+      --ink: var(--text-color, #f7f5ff);
+      --muted: var(--text-color, #c1c5e8);
+      --line: color-mix(in srgb, var(--text-color, #c1c5e8) 22%, transparent);
+      --panel: var(--secondary-background-color, rgba(25, 24, 62, .86));
+      --cyan: #16cdb7;
+      --violet: #9562ed;
     }
     .stApp {
       background:
-        radial-gradient(ellipse at 8% 4%, rgba(0, 226, 255, .25), transparent 34%),
-        radial-gradient(ellipse at 92% 12%, rgba(170, 65, 255, .30), transparent 32%),
-        radial-gradient(ellipse at 52% 100%, rgba(255, 54, 160, .15), transparent 38%),
-        linear-gradient(145deg, #090d27 0%, #15103a 48%, #0c1635 100%);
-      color: var(--ink);
+        radial-gradient(ellipse at 8% 4%, rgba(0, 226, 255, .14), transparent 34%),
+        radial-gradient(ellipse at 92% 12%, rgba(170, 65, 255, .16), transparent 32%),
+        radial-gradient(ellipse at 52% 100%, rgba(255, 54, 160, .08), transparent 38%),
+        var(--background-color, #101426);
+      color: var(--text-color, var(--ink));
       font-family: 'DM Sans', sans-serif;
     }
     [data-testid="stHeader"] { background: transparent; }
@@ -55,7 +55,7 @@ st.markdown(
     }
     .brand-title {
       font-family:'Space Grotesk',sans-serif; font-weight:700;
-      letter-spacing:-.06em; font-size:1.35rem; color:#f5f7ff;
+      letter-spacing:-.06em; font-size:1.35rem; color:var(--text-color, #f5f7ff);
     }
     .brand-title span { color:#7fe6d9; }
     .top-pill {
@@ -98,13 +98,13 @@ st.markdown(
     .section-head { margin:2rem 0 1rem; }
     .section-kicker { color:#7edfd2; font-size:.72rem; font-weight:800; letter-spacing:.16em; }
     .section-title {
-      color:#f0f4ff; font-family:'Space Grotesk',sans-serif;
+      color:var(--text-color, #f0f4ff); font-family:'Space Grotesk',sans-serif;
       font-size:1.55rem; letter-spacing:-.045em; font-weight:700; margin-top:.25rem;
     }
     .section-desc { color:#9ba9c4; font-size:.92rem; margin-top:.25rem; }
     div[data-testid="stTextArea"] textarea {
-      background:rgba(10, 19, 36, .92) !important;
-      color:#f2f6ff !important; border:1px solid rgba(137, 160, 211, .25) !important;
+      background:var(--secondary-background-color, rgba(10, 19, 36, .92)) !important;
+      color:var(--text-color, #f2f6ff) !important; border:1px solid var(--line) !important;
       border-radius:18px !important; padding:1.1rem 1.2rem !important;
       font-size:1rem !important; line-height:1.7 !important;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
@@ -113,10 +113,10 @@ st.markdown(
       border-color:#67dccc !important;
       box-shadow:0 0 0 3px rgba(103,220,204,.10) !important;
     }
-    div[data-testid="stTextArea"] label { color:#c6d2e8 !important; font-weight:600; }
+    div[data-testid="stTextArea"] label { color:var(--text-color, #c6d2e8) !important; font-weight:600; }
     .stButton > button {
       border-radius:12px !important; border:1px solid rgba(139,161,210,.20) !important;
-      background:rgba(29,43,70,.76) !important; color:#dce7fa !important;
+      background:rgba(29,43,70,.76) !important; color:var(--text-color, #dce7fa) !important;
       font-weight:600 !important; transition:all .2s ease !important;
     }
     .stButton > button:hover {
@@ -133,7 +133,7 @@ st.markdown(
     div[data-testid="stFormSubmitButton"] button:hover { filter:brightness(1.06); }
     .result-shell {
       border:1px solid rgba(139,161,210,.18); border-radius:22px;
-      background:linear-gradient(145deg,rgba(34,35,91,.97),rgba(22,27,67,.97));
+      background:var(--secondary-background-color, linear-gradient(145deg,rgba(34,35,91,.97),rgba(22,27,67,.97)));
       padding:1.5rem 1.6rem; margin-top:1.4rem;
       box-shadow:0 18px 55px rgba(0,0,0,.18);
     }
@@ -145,14 +145,14 @@ st.markdown(
     .result-note { color:#a9b7d0; font-size:.9rem; line-height:1.6; }
     .score-card, .advice-card {
       border:1px solid rgba(139,161,210,.16); border-radius:18px;
-      background:linear-gradient(145deg,rgba(32,39,91,.88),rgba(30,25,76,.88)); padding:1.25rem 1.35rem;
+      background:var(--secondary-background-color, linear-gradient(145deg,rgba(32,39,91,.88),rgba(30,25,76,.88))); padding:1.25rem 1.35rem;
       height:100%;
     }
-    .score-heading { color:#e8efff; font-weight:700; margin-bottom:.8rem; }
+    .score-heading { color:var(--text-color, #e8efff); font-weight:700; margin-bottom:.8rem; }
     .score-row { display:flex; justify-content:space-between; color:#b7c4dc; font-size:.9rem; margin:.8rem 0 .35rem; }
     .score-track { height:7px; border-radius:99px; background:rgba(155,174,213,.13); overflow:hidden; }
     .score-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#25efd0 0%,#668dff 55%,#d27bff 100%); }
-    .advice-title { color:#f2f5ff; font-size:1.1rem; font-weight:700; margin:.35rem 0 .6rem; }
+    .advice-title { color:var(--text-color, #f2f5ff); font-size:1.1rem; font-weight:700; margin:.35rem 0 .6rem; }
     .advice-copy { color:#b4c1d8; font-size:.93rem; line-height:1.75; }
     .footer {
       border-top:1px solid rgba(139,161,210,.13); margin-top:3.2rem;
